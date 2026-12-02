@@ -1,0 +1,54 @@
+--- a/plugin/__init__.py
++++ b/plugin/__init__.py
+@@ -33,6 +33,7 @@
+ #          fix ACSM files from Google Play books (no metadata node), 
+ #          allow converting an anonymous auth to an ADE account, 
+ #          update python-cryptography from 3.4.8 to 36.0.1, update python-rsa from 4.7.2 to 4.8.
++# v0.0.17: Calibre 9 temporary-file compatibility: close temporary file handles immediately.
+ # v0.0.16: Ignore fatal HTTP errors and/or a missing or broken server during optional 
+ #          fulfillment notifications, allow authorizing an eReader through USB (experimental), 
+ #          drop dependencies python-cryptography, python-rsa and python-pyasn1. 
+@@ -44,7 +45,7 @@
+ 
+ 
+ PLUGIN_NAME = "DeACSM"
+-PLUGIN_VERSION_TUPLE = (0, 0, 16)
++PLUGIN_VERSION_TUPLE = (0, 0, 17)
+ 
+ from calibre.customize import FileTypePlugin        # type: ignore
+ __version__ = PLUGIN_VERSION = ".".join([str(x)for x in PLUGIN_VERSION_TUPLE])
+@@ -57,6 +58,7 @@
+ import os, shutil, traceback, sys, time, io, random
+ import zipfile
+ from lxml import etree
++from calibre_plugins.deacsm.tempfiles import create_temp_file_path
+ 
+ 
+ #@@CALIBRE_COMPAT_CODE_START@@
+@@ -318,7 +320,7 @@
+         # Download eBook: 
+         print("{0} v{1}: Loading book from {2}".format(PLUGIN_NAME, PLUGIN_VERSION, download_url))
+ 
+-        filename_tmp = self.temporary_file(".blob").name
++        filename_tmp = create_temp_file_path(".blob")
+ 
+         dl_start_time = int(time.time() * 1000)
+         ret = sendHTTPRequest_DL2FILE(download_url, filename_tmp)
+@@ -344,7 +346,7 @@
+             print("That's a PDF file")
+             filetype = ".pdf"
+ 
+-        filename = self.temporary_file(filetype).name
++        filename = create_temp_file_path(filetype)
+ 
+         # Move to file name with matching extension
+         shutil.move(filename_tmp, filename)
+@@ -366,7 +368,7 @@
+             resource = adobe_fulfill_response.find("./%s/%s" % (adNS("licenseToken"), adNS("resource"))).text
+ 
+             print("{0} v{1}: Downloaded PDF, adding encryption config ...".format(PLUGIN_NAME, PLUGIN_VERSION))
+-            pdf_tmp_file = self.temporary_file(filetype).name
++            pdf_tmp_file = create_temp_file_path(filetype)
+             ret = patch_drm_into_pdf(filename, rights_xml_str, pdf_tmp_file, resource)
+             if (ret):
+                 print("{0} v{1}: File successfully fulfilled ...".format(PLUGIN_NAME, PLUGIN_VERSION))
