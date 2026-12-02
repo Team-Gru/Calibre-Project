@@ -2,7 +2,7 @@
 +++ b/plugin/__init__.py
 @@ -33,6 +33,7 @@
  #          fix ACSM files from Google Play books (no metadata node), 
- #          allow converting an anonymous auth to an ADE account, 
+ #          allow converting an anonymous auth to an AdobeID account, 
  #          update python-cryptography from 3.4.8 to 36.0.1, update python-rsa from 4.7.2 to 4.8.
 +# v0.0.17: Calibre 9 temporary-file compatibility: close temporary file handles immediately.
  # v0.0.16: Ignore fatal HTTP errors and/or a missing or broken server during optional 
